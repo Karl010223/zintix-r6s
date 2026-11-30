@@ -59,8 +59,22 @@ jobs:
             /p:Platform=x64 `
             /p:PlatformToolset=v143 `
             "/p:OutDir=$($pwd.Path)/out/" `
-            /m /nologo /v:m
+            /m /nologo /v:m `
+            /flp:"logfile=build-errors.txt;errorsonly"
           if ($LASTEXITCODE -ne 0) { throw "msbuild fehlgeschlagen" }
+
+      # Compiler-/Linker-Fehler als Annotations ausgeben, damit sie ohne Log-Login sichtbar sind.
+      - name: Build-Fehler anzeigen
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path build-errors.txt) {
+            Get-Content build-errors.txt |
+              Where-Object { $_ -match 'error' } |
+              ForEach-Object { $_.Replace($env:GITHUB_WORKSPACE, '').Trim() } |
+              Select-Object -Unique -First 10 |
+              ForEach-Object { Write-Host "::error::$($_.Substring(0, [Math]::Min(400, $_.Length)))" }
+          }
 
       - name: Ergebnis pruefen
         shell: pwsh
