@@ -1,4 +1,6 @@
-﻿#include "includes.hpp"
+#include "includes.hpp"
+#include "../menu/Menu_R6.h"
+#include <cmath>
 
 bool c_overlay::setup_overlay()
 {
@@ -95,6 +97,8 @@ bool c_overlay::create_imgui()
 	ImGuiIO& io = ImGui::GetIO();
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+
+	zx::ApplyStyle();
 
 	ImFontConfig font_config;
 	font_config.FontDataOwnedByAtlas = false;
@@ -205,11 +209,17 @@ bool c_overlay::setup_render()
 
 		start_scene();
 
+		static bool menu_visible = false;
+		if ((GetAsyncKeyState(zx::key_menu) & 1) != 0)
+			menu_visible = !menu_visible;
+
+		ImGui::GetIO().MouseDrawCursor = menu_visible;
+		if (menu_visible)
+			zx::Render();
+
 		ImDrawList* draw = ImGui::GetBackgroundDrawList();
 
-		if (!cache.camera)
-			continue;
-
+		if (cache.camera && zx::b_esp && zx::b_esp_box)
 		for (c_actor* actor : cache.actor_list)
 		{
 			if (!actor)
@@ -281,18 +291,54 @@ bool c_overlay::setup_render()
 			if (valid_count == 0)
 				continue;
 
-			ImU32 color = IM_COL32(0, 255, 0, 255);
+			const ImU32 color = ImGui::ColorConvertFloat4ToU32(ImVec4(
+				zx::b_esp_box_col[0], zx::b_esp_box_col[1],
+				zx::b_esp_box_col[2], zx::b_esp_box_col[3]));
+			const float thickness = zx::f_esp_thick;
+			auto line = [draw, color, thickness, &screen](int a, int b) {
+				draw->AddLine(ImVec2(screen[a].x, screen[a].y), ImVec2(screen[b].x, screen[b].y), color, thickness);
+			};
 
-			for (int i = 0; i < 4; ++i)
+			if (zx::i_box_style == 0)
 			{
-				if (valid[i] && valid[(i + 1) % 4])
-					draw->AddLine(ImVec2(screen[i].x, screen[i].y), ImVec2(screen[(i + 1) % 4].x, screen[(i + 1) % 4].y), color);
-
-				if (valid[i + 4] && valid[((i + 1) % 4) + 4])
-					draw->AddLine(ImVec2(screen[i + 4].x, screen[i + 4].y), ImVec2(screen[((i + 1) % 4) + 4].x, screen[((i + 1) % 4) + 4].y), color);
-
-				if (valid[i] && valid[i + 4])
-					draw->AddLine(ImVec2(screen[i].x, screen[i].y), ImVec2(screen[i + 4].x, screen[i + 4].y), color);
+				for (int i = 0; i < 4; ++i)
+					if (valid[i] && valid[(i + 1) % 4])
+						line(i, (i + 1) % 4);
+			}
+			else if (zx::i_box_style == 1)
+			{
+				float left = FLT_MAX, top = FLT_MAX;
+				float right = -FLT_MAX, bottom = -FLT_MAX;
+				for (int i = 0; i < 8; ++i)
+				{
+					if (!valid[i]) continue;
+					left = (std::min)(left, screen[i].x);
+					top = (std::min)(top, screen[i].y);
+					right = (std::max)(right, screen[i].x);
+					bottom = (std::max)(bottom, screen[i].y);
+				}
+				const float corner = (std::min)(right - left, bottom - top) * 0.25f;
+				if (std::isfinite(corner) && corner > 0.0f)
+				{
+					const ImVec2 tl(left, top), tr(right, top), br(right, bottom), bl(left, bottom);
+					draw->AddLine(tl, ImVec2(left + corner, top), color, thickness);
+					draw->AddLine(tl, ImVec2(left, top + corner), color, thickness);
+					draw->AddLine(tr, ImVec2(right - corner, top), color, thickness);
+					draw->AddLine(tr, ImVec2(right, top + corner), color, thickness);
+					draw->AddLine(br, ImVec2(right - corner, bottom), color, thickness);
+					draw->AddLine(br, ImVec2(right, bottom - corner), color, thickness);
+					draw->AddLine(bl, ImVec2(left + corner, bottom), color, thickness);
+					draw->AddLine(bl, ImVec2(left, bottom - corner), color, thickness);
+				}
+			}
+			else
+			{
+				for (int i = 0; i < 4; ++i)
+				{
+					if (valid[i] && valid[(i + 1) % 4]) line(i, (i + 1) % 4);
+					if (valid[i + 4] && valid[((i + 1) % 4) + 4]) line(i + 4, ((i + 1) % 4) + 4);
+					if (valid[i] && valid[i + 4]) line(i, i + 4);
+				}
 			}
 		}
 

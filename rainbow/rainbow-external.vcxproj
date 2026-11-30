@@ -53,6 +53,12 @@
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)\dependencies;$(ProjectDir)\dependencies\memory;$(ProjectDir)\game;$(ProjectDir)\dependencies\includes;$(ProjectDir)\dependencies\overlay;$(ProjectDir)\dependencies\imgui;$(ProjectDir)\game\cache;$(ProjectDir)\dependencies\math;$(ProjectDir)\game\classes;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <ImportGroup Label="Shared">
@@ -162,6 +168,7 @@
     <ClInclude Include="dependencies\imgui\imstb_textedit.h" />
     <ClInclude Include="dependencies\imgui\imstb_truetype.h" />
     <ClInclude Include="dependencies\includes\includes.hpp" />
+    <ClInclude Include="dependencies\menu\Menu_R6.h" />
     <ClInclude Include="dependencies\math\math.hpp" />
     <ClInclude Include="dependencies\memory\memory.hpp" />
     <ClInclude Include="dependencies\overlay\overlay.hpp" />

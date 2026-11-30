@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="dependencies">
@@ -12,6 +12,9 @@
     </Filter>
     <Filter Include="dependencies\includes">
       <UniqueIdentifier>{9e34ee3c-9b23-4446-a08a-d1848489c7fa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="dependencies\menu">
+      <UniqueIdentifier>{e01d2dea-7568-4e13-8457-2a01c77544a9}</UniqueIdentifier>
     </Filter>
     <Filter Include="dependencies\overlay">
       <UniqueIdentifier>{bd63eea5-1b2a-4257-8475-443571b589b1}</UniqueIdentifier>
@@ -77,6 +80,9 @@
     </ClInclude>
     <ClInclude Include="dependencies\includes\includes.hpp">
       <Filter>dependencies\includes</Filter>
+    </ClInclude>
+    <ClInclude Include="dependencies\menu\Menu_R6.h">
+      <Filter>dependencies\menu</Filter>
     </ClInclude>
     <ClInclude Include="dependencies\overlay\overlay.hpp">
       <Filter>dependencies\overlay</Filter>

@@ -5,6 +5,8 @@
 #pragma once
 #include <Windows.h>
 
+typedef ULONG64 QWORD;
+
 #define VMMDLL_FLAG_NOCACHE                     0x0001
 #define VMMDLL_FLAG_ZEROPAD_ON_FAIL            0x0002
 #define VMMDLL_FLAG_FORCECACHE_READ            0x0008

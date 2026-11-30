@@ -522,6 +522,7 @@ namespace zx {
 
     // ── Menü ────────────────────────────────────────────────────
     inline void Render() {
+        g_lang = i_lang;
         static int tab = 0;
         const char* const tabs[] = { "Aimbot", "Visuals", T("World-ESP", "World ESP"), "Miscellaneous", "DMA", "Configuration" };
         ImGui::SetNextWindowSize(ImVec2(1000.0f, 620.0f), ImGuiCond_FirstUseEver);
