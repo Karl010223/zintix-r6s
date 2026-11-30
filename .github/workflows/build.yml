@@ -1,0 +1,116 @@
+name: Build und Discord
+
+# Laeuft in der Cloud. "Run workflow" im GitHub-UI startet es von Hand, z.B. vom Handy.
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "Hinweis fuer die Discord-Nachricht"
+        required: false
+        default: ""
+
+concurrency:
+  group: rainbow-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    permissions:
+      contents: read
+    env:
+      # Auf Job-Ebene, weil "secrets" in einem Schritt-"if" nicht erlaubt ist, "env" aber schon.
+      # Fehlt das Geheimnis, wird nur der Post uebersprungen.
+      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: MSVC-Umgebung bereitstellen
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      # Im Repo liegt nur die vmm.dll, keine vmm.lib. Zum Linken wird hier eine
+      # Import-Lib aus den Exports der committed vmm.dll erzeugt.
+      - name: Import-Lib aus vmm.dll erzeugen
+        shell: pwsh
+        run: |
+          $dir = "rainbow/dependencies/dmalib"
+          dumpbin /headers "$dir/vmm.dll" | Select-String "machine \("
+          $names = dumpbin /exports "$dir/vmm.dll" | ForEach-Object {
+            if ($_ -match '^\s+\d+\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+(\S+)') { $Matches[1] }
+          }
+          if (-not $names) { throw "Keine Exports in vmm.dll gefunden" }
+          Set-Content "$dir/vmm.def" (@("LIBRARY vmm", "EXPORTS") + ($names | ForEach-Object { "  $_" }))
+          lib /nologo "/def:$dir/vmm.def" /machine:x64 "/out:$dir/vmm.lib"
+          if ($LASTEXITCODE -ne 0) { throw "lib.exe fehlgeschlagen" }
+          "vmm.dll Exports: $($names.Count)"
+          $names | Where-Object { $_ -like "VMMDLL_ProcessGetModuleBase*" }
+
+      - name: Release x64 bauen
+        shell: pwsh
+        run: |
+          msbuild rainbow/rainbow-external.vcxproj `
+            /p:Configuration=Release `
+            /p:Platform=x64 `
+            /p:PlatformToolset=v143 `
+            "/p:OutDir=$($pwd.Path)/out/" `
+            /m /nologo /v:m
+          if ($LASTEXITCODE -ne 0) { throw "msbuild fehlgeschlagen" }
+
+      - name: Ergebnis pruefen
+        shell: pwsh
+        run: |
+          $exe = "out/rainbow-external.exe"
+          if (-not (Test-Path $exe)) { throw "Build hat $exe nicht erzeugt." }
+          $item = Get-Item $exe
+          $sha = (Get-FileHash $exe -Algorithm SHA256).Hash
+          "EXE=$exe"                                      >> $env:GITHUB_ENV
+          "SIZE_MB=$([math]::Round($item.Length/1MB,2))"  >> $env:GITHUB_ENV
+          "SHA12=$($sha.Substring(0,12).ToLower())"       >> $env:GITHUB_ENV
+
+      - name: In den Discord-Kanal posten
+        if: env.DISCORD_WEBHOOK != ''
+        env:
+          NOTE: ${{ github.event.inputs.note }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        shell: pwsh
+        run: |
+          $first = if ($env:COMMIT_MSG) { ($env:COMMIT_MSG -split "`n")[0] } else { "manuell gestartet" }
+          $lines = @(
+            "**rainbow-external** - Cloud-Build",
+            "Datei: ``rainbow-external.exe`` ($env:SIZE_MB MB)",
+            "SHA256: ``$env:SHA12...``",
+            "Commit: ``$($env:GITHUB_SHA.Substring(0,8))`` von $env:GITHUB_ACTOR",
+            "Nachricht: $first"
+          )
+          if ($env:NOTE) { $lines += "Hinweis: $env:NOTE" }
+          $payload = @{ content = ($lines -join "`n") } | ConvertTo-Json -Compress
+
+          # JSON ueber eine Datei, sonst zerlegt die Shell die Anfuehrungszeichen (HTTP 400).
+          $pj = Join-Path $env:RUNNER_TEMP "payload.json"
+          [IO.File]::WriteAllText($pj, $payload, (New-Object Text.UTF8Encoding $false))
+
+          $code = & curl.exe -s -S -w "%{http_code}" -X POST -H "Expect:" `
+            -F "payload_json=<$pj;type=application/json" `
+            -F "file1=@$env:EXE" `
+            "$env:DISCORD_WEBHOOK"
+          $status = ($code | Select-Object -Last 1) -replace '[^0-9]', ''
+          if ($status -ne "200" -and $status -ne "204") {
+            throw "Discord antwortete mit HTTP $status"
+          }
+          Write-Host "Gepostet."
+
+      # Nach dem Posten und fehlertolerant, falls der Artefakt-Speicher voll ist.
+      - name: Artefakt anhaengen (optional)
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: rainbow-external
+          path: out/rainbow-external.exe
+          retention-days: 7
+          if-no-files-found: ignore
