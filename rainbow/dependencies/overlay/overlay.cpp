@@ -98,7 +98,7 @@ bool c_overlay::create_imgui()
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
 
-	zx::ApplyStyle();
+	ImGui::ZxApplyStyle();
 
 	ImFontConfig font_config;
 	font_config.FontDataOwnedByAtlas = false;
@@ -208,6 +208,8 @@ bool c_overlay::setup_render()
 			break;
 
 		start_scene();
+		zx::i_dma_state = (driver.vmm_handle && driver.process_id && driver.process_base) ? 2 : 0;
+		zx::i_aimdev_state = 0;
 
 		static bool menu_visible = false;
 		if ((GetAsyncKeyState(zx::key_menu) & 1) != 0)

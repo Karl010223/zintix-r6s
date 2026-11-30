@@ -120,5 +120,8 @@
     <ClInclude Include="game\classes\classes.hpp">
       <Filter>game\classes</Filter>
     </ClInclude>
+    <ClInclude Include="game\skeleton_config.hpp">
+      <Filter>game</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

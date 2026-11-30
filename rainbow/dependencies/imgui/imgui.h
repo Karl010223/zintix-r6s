@@ -3762,4 +3762,56 @@ namespace ImGui
 #endif
 #endif
 
+// ═════ ZINTIX: Am ENDE von imgui.h einfügen, direkt VOR der Zeile  #endif // #ifndef IMGUI_DISABLE ═════
+#include <cstdio>
+#include <type_traits>
+
+// Theme-Werte (definiert in imgui_widgets.cpp)
+extern ImU32 ZxColAccent, ZxColAccent2, ZxColTrack, ZxColKnob, ZxColOff, ZxColCheck, ZxColText3, ZxColTabOn, ZxColButton, ZxColNav;
+extern float ZxTrackH, ZxKnob;
+
+namespace ImGui
+{
+    IMGUI_API void ZxApplyStyle();                                           // in imgui_draw.cpp
+    IMGUI_API void ZxLabel(const char* text);
+    IMGUI_API void ZxRightAlign(float w);
+    IMGUI_API void ZxTip(const char* t);
+    IMGUI_API bool ZxCheck(const char* label, bool* v, const char* tip = nullptr);
+    IMGUI_API bool ZxToggle(const char* label, bool* v, const char* tip = nullptr);
+    IMGUI_API bool ZxCheckColor(const char* label, bool* v, float* col, const char* tip = nullptr);
+    IMGUI_API bool ZxCombo(const char* label, int* v, const char* const items[], int n, const char* tip = nullptr);
+    IMGUI_API void ZxMultiCombo(const char* label, bool* v, const char* const items[], int n, const char* tip = nullptr);
+    IMGUI_API bool ZxSegment(const char* id, int* v, const char* const items[], int n);
+    IMGUI_API bool ZxColor(const char* label, float* col, const char* tip = nullptr);
+    IMGUI_API bool ZxInput(const char* label, char* buf, size_t size, const char* tip = nullptr);
+    IMGUI_API bool ZxButton(const char* label, int style = 0);
+    IMGUI_API bool ZxBeginCard(const char* id, const char* title);
+    IMGUI_API void ZxEndCard();
+    IMGUI_API void ZxStatus(const char* label, int state, const char* text);
+    IMGUI_API bool ZxLangButton(const char* t, bool on);
+    IMGUI_API bool ZxTabButton(const char* label, bool active, float width = 0.0f);
+
+    template <typename T>
+    bool ZxSlider(const char* label, T* v, T mn, T mx, const char* fmt, const char* tip = nullptr) {
+        char buf[64]; snprintf(buf, sizeof(buf), fmt, *v);
+        ZxLabel(label); ZxRightAlign(ImGui::CalcTextSize(buf).x); ImGui::TextDisabled("%s", buf);
+        const float w = ImGui::GetContentRegionAvail().x, h = (ZxKnob > ZxTrackH ? ZxKnob : ZxTrackH) + 6.0f;
+        const ImVec2 p = ImGui::GetCursorScreenPos();
+        ImGui::PushID(label); ImGui::InvisibleButton("##v", ImVec2(w, h)); ImGui::PopID(); ZxTip(tip);
+        bool changed = false;
+        const float x0 = p.x + ZxKnob * 0.5f, x1 = p.x + w - ZxKnob * 0.5f;
+        if (ImGui::IsItemActive()) {
+            float t = (ImGui::GetIO().MousePos.x - x0) / (x1 - x0); t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+            const T nv = (T)(mn + (mx - mn) * t + (std::is_integral<T>::value ? 0.5f : 0.0f));
+            if (nv != *v) { *v = nv; changed = true; }
+        }
+        const float t = (float)(*v - mn) / (float)(mx - mn), y = p.y + h * 0.5f, xk = x0 + (x1 - x0) * t;
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        dl->AddRectFilled(ImVec2(x0, y - ZxTrackH * 0.5f), ImVec2(x1, y + ZxTrackH * 0.5f), ZxColTrack, ZxTrackH);
+        dl->AddRectFilledMultiColor(ImVec2(x0, y - ZxTrackH * 0.5f), ImVec2(xk, y + ZxTrackH * 0.5f), ZxColAccent, ZxColAccent2, ZxColAccent2, ZxColAccent);
+        dl->AddCircleFilled(ImVec2(xk, y), ZxKnob * 0.5f, ZxColKnob);
+        return changed;
+    }
+}
+
 #endif // #ifndef IMGUI_DISABLE

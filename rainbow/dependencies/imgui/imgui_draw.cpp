@@ -4827,4 +4827,55 @@ static const char* GetDefaultCompressedFontDataTTF(int* out_size)
 }
 #endif // #ifndef IMGUI_DISABLE_DEFAULT_FONT
 
+// ═════ ZINTIX: Am ENDE von imgui_draw.cpp einfügen, direkt VOR der Zeile  #endif // #ifndef IMGUI_DISABLE ═════
+namespace ImGui
+{
+    void ZxApplyStyle() {
+        ImGuiStyle& s = ImGui::GetStyle();
+        s.WindowRounding = 12.0f; s.ChildRounding = 10.0f; s.FrameRounding = 7.0f;
+        s.PopupRounding = 7.0f; s.GrabRounding = 7.0f; s.ScrollbarRounding = 12.0f; s.TabRounding = 7.0f;
+        s.WindowBorderSize = 1.0f; s.ChildBorderSize = 1.0f; s.FrameBorderSize = 1.0f; s.PopupBorderSize = 1.0f;
+        s.WindowPadding = ImVec2(18.0f, 18.0f); s.FramePadding = ImVec2(11.0f, 8.0f);
+        s.ItemSpacing = ImVec2(9.0f, 4.0f); s.ItemInnerSpacing = ImVec2(8.0f, 6.0f);
+        s.GrabMinSize = 14.0f; s.ScrollbarSize = 10.0f; s.WindowTitleAlign = ImVec2(0.5f, 0.5f);
+        ImVec4* c = s.Colors;
+        c[ImGuiCol_WindowBg]             = ImVec4(0.047f, 0.051f, 0.063f, 1.0f);
+        c[ImGuiCol_ChildBg]              = ImVec4(0.082f, 0.09f, 0.11f, 1.0f);
+        c[ImGuiCol_PopupBg]              = ImVec4(0.082f, 0.09f, 0.11f, 1.0f);
+        c[ImGuiCol_Border]               = ImVec4(0.149f, 0.165f, 0.192f, 1.0f);
+        c[ImGuiCol_BorderShadow]         = ImVec4(0, 0, 0, 0);
+        c[ImGuiCol_Text]                 = ImVec4(0.769f, 0.784f, 0.816f, 1.0f);
+        c[ImGuiCol_TextDisabled]         = ImVec4(0.49f, 0.514f, 0.561f, 1.0f);
+        c[ImGuiCol_FrameBg]              = ImVec4(0.063f, 0.071f, 0.086f, 1.0f);
+        c[ImGuiCol_FrameBgHovered]       = ImVec4(0.118f, 0.125f, 0.137f, 1.0f);
+        c[ImGuiCol_FrameBgActive]        = ImVec4(0.153f, 0.161f, 0.173f, 1.0f);
+        c[ImGuiCol_TitleBg]              = ImVec4(0.063f, 0.071f, 0.086f, 1.0f);
+        c[ImGuiCol_TitleBgActive]        = ImVec4(0.063f, 0.071f, 0.086f, 1.0f);
+        c[ImGuiCol_MenuBarBg]            = ImVec4(0.063f, 0.071f, 0.086f, 1.0f);
+        c[ImGuiCol_ScrollbarBg]          = ImVec4(0, 0, 0, 0);
+        c[ImGuiCol_ScrollbarGrab]        = ImVec4(0.204f, 0.224f, 0.263f, 1.0f);
+        c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.278f, 0.298f, 0.333f, 1.0f);
+        c[ImGuiCol_ScrollbarGrabActive]  = ImVec4(0.961f, 0.647f, 0.141f, 1.0f);
+        c[ImGuiCol_CheckMark]            = ImVec4(0.961f, 0.647f, 0.141f, 1.0f);
+        c[ImGuiCol_SliderGrab]           = ImVec4(0.953f, 0.957f, 0.965f, 1.0f);
+        c[ImGuiCol_SliderGrabActive]     = ImVec4(0.961f, 0.647f, 0.141f, 1.0f);
+        c[ImGuiCol_Button]               = ImVec4(0.11f, 0.122f, 0.149f, 1.0f);
+        c[ImGuiCol_ButtonHovered]        = ImVec4(0.176f, 0.188f, 0.216f, 1.0f);
+        c[ImGuiCol_ButtonActive]         = ImVec4(0.961f, 0.647f, 0.141f, 0.55f);
+        c[ImGuiCol_Header]               = ImVec4(0.961f, 0.647f, 0.141f, 0.18f);
+        c[ImGuiCol_HeaderHovered]        = ImVec4(0.961f, 0.647f, 0.141f, 0.26f);
+        c[ImGuiCol_HeaderActive]         = ImVec4(0.961f, 0.647f, 0.141f, 0.34f);
+        c[ImGuiCol_Separator]            = ImVec4(0.149f, 0.165f, 0.192f, 1.0f);
+        c[ImGuiCol_SeparatorHovered]     = ImVec4(0.961f, 0.647f, 0.141f, 0.6f);
+        c[ImGuiCol_SeparatorActive]      = ImVec4(0.961f, 0.647f, 0.141f, 1.0f);
+        c[ImGuiCol_Tab]                  = ImVec4(0.063f, 0.071f, 0.086f, 1.0f);
+        c[ImGuiCol_TabHovered]           = ImVec4(0.11f, 0.122f, 0.149f, 1.0f);
+        c[ImGuiCol_TabSelected]          = ImVec4(0.11f, 0.122f, 0.149f, 1.0f);
+        c[ImGuiCol_TabSelectedOverline]  = ImVec4(0.961f, 0.647f, 0.141f, 1.0f);
+        c[ImGuiCol_PlotLines]            = ImVec4(0.961f, 0.647f, 0.141f, 1.0f);
+        c[ImGuiCol_PlotHistogram]        = ImVec4(0.961f, 0.647f, 0.141f, 1.0f);
+        c[ImGuiCol_TextSelectedBg]       = ImVec4(0.961f, 0.647f, 0.141f, 0.35f);
+    }
+}
+
 #endif // #ifndef IMGUI_DISABLE

@@ -10450,4 +10450,126 @@ void ImGui::TabItemLabelAndCloseButton(ImDrawList* draw_list, const ImRect& bb, 
 }
 
 
+// ═════ ZINTIX: Am ENDE von imgui_widgets.cpp einfügen, direkt VOR der Zeile  #endif // #ifndef IMGUI_DISABLE ═════
+ImU32 ZxColAccent  = IM_COL32(245, 165, 36, 255);
+ImU32 ZxColAccent2 = IM_COL32(232, 89, 12, 255);
+ImU32 ZxColTrack   = IM_COL32(42, 46, 54, 255);
+ImU32 ZxColKnob    = IM_COL32(243, 244, 246, 255);
+ImU32 ZxColOff     = IM_COL32(52, 57, 67, 255);
+ImU32 ZxColCheck   = IM_COL32(26, 18, 4, 255);
+ImU32 ZxColText3   = IM_COL32(125, 131, 143, 255);
+ImU32 ZxColTabOn   = IM_COL32(247, 185, 84, 255);
+ImU32 ZxColButton  = IM_COL32(28, 31, 38, 255);
+ImU32 ZxColNav     = IM_COL32(16, 18, 22, 255);
+float ZxTrackH = 4.0f, ZxKnob = 14.0f;
+
+namespace ImGui
+{
+    void ZxLabel(const char* text) { ImGui::AlignTextToFramePadding(); ImGui::TextUnformatted(text); }
+    void ZxRightAlign(float w) { ImGui::SameLine(); ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - w); }
+    void ZxTip(const char* t) { if (t && t[0] && ImGui::IsItemHovered()) ImGui::SetTooltip("%s", t); }
+
+    bool ZxCheck(const char* label, bool* v, const char* tip) {
+        ZxLabel(label); ZxRightAlign(ImGui::GetFrameHeight());
+        ImGui::PushID(label); const bool r = ImGui::Checkbox("##v", v); ImGui::PopID(); ZxTip(tip); return r;
+    }
+    bool ZxToggle(const char* label, bool* v, const char* tip) {
+        ZxLabel(label);
+        const float h = ImGui::GetFrameHeight() * 0.72f, w = h * 1.8f;
+        ZxRightAlign(w); ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (ImGui::GetFrameHeight() - h) * 0.5f);
+        const ImVec2 p = ImGui::GetCursorScreenPos();
+        ImGui::PushID(label); const bool r = ImGui::InvisibleButton("##v", ImVec2(w, h)); ImGui::PopID(); ZxTip(tip);
+        if (r) *v = !*v;
+        ImDrawList* dl = ImGui::GetWindowDrawList(); const float k = h * 0.5f - 2.0f;
+        dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), *v ? ZxColAccent : ZxColOff, h * 0.5f);
+        dl->AddCircleFilled(ImVec2(*v ? p.x + w - k - 2.0f : p.x + k + 2.0f, p.y + h * 0.5f), k, ZxColKnob);
+        return r;
+    }
+    bool ZxCheckColor(const char* label, bool* v, float* col, const char* tip) {
+        const float fh = ImGui::GetFrameHeight();
+        ZxLabel(label); ZxRightAlign(fh * 2.0f + 8.0f); ImGui::PushID(label);
+        ImGui::ColorEdit4("##c", col, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel | ImGuiColorEditFlags_AlphaPreview);
+        ImGui::SameLine(0.0f, 8.0f);
+        const bool r = ImGui::Checkbox("##v", v);
+        ImGui::PopID(); ZxTip(tip); return r;
+    }
+    bool ZxCombo(const char* label, int* v, const char* const items[], int n, const char* tip) {
+        const float w = ImGui::GetContentRegionAvail().x * 0.46f;
+        ZxLabel(label); ZxRightAlign(w); ImGui::SetNextItemWidth(w);
+        ImGui::PushID(label); const bool r = ImGui::Combo("##v", v, items, n); ImGui::PopID(); ZxTip(tip); return r;
+    }
+    void ZxMultiCombo(const char* label, bool* v, const char* const items[], int n, const char* tip) {
+        char pv[128] = "";
+        for (int i = 0; i < n; i++) if (v[i]) { if (pv[0]) strncat(pv, ", ", sizeof(pv) - strlen(pv) - 1); strncat(pv, items[i], sizeof(pv) - strlen(pv) - 1); }
+        const float w = ImGui::GetContentRegionAvail().x * 0.46f;
+        ZxLabel(label); ZxRightAlign(w); ImGui::SetNextItemWidth(w); ImGui::PushID(label);
+        if (ImGui::BeginCombo("##v", pv[0] ? pv : "Keine")) {
+            for (int i = 0; i < n; i++) if (ImGui::Selectable(items[i], v[i], ImGuiSelectableFlags_NoAutoClosePopups)) v[i] = !v[i];
+            ImGui::EndCombo();
+        }
+        ImGui::PopID(); ZxTip(tip);
+    }
+    bool ZxSegment(const char* id, int* v, const char* const items[], int n) {
+        bool changed = false; ImGui::PushID(id);
+        const float w = (ImGui::GetContentRegionAvail().x - 4.0f * (n - 1)) / n;
+        for (int i = 0; i < n; i++) {
+            if (i) ImGui::SameLine(0.0f, 4.0f);
+            const bool sel = *v == i;
+            ImGui::PushStyleColor(ImGuiCol_Button, sel ? ImGui::GetStyleColorVec4(ImGuiCol_ButtonHovered) : ImGui::GetStyleColorVec4(ImGuiCol_FrameBg));
+            if (ImGui::Button(items[i], ImVec2(w, 0.0f))) { *v = i; changed = true; }
+            ImGui::PopStyleColor();
+        }
+        ImGui::PopID(); return changed;
+    }
+    bool ZxColor(const char* label, float* col, const char* tip) {
+        ZxLabel(label); ZxRightAlign(34.0f); ImGui::PushID(label);
+        const bool r = ImGui::ColorEdit4("##v", col, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel | ImGuiColorEditFlags_AlphaPreview);
+        ImGui::PopID(); ZxTip(tip); return r;
+    }
+    bool ZxInput(const char* label, char* buf, size_t size, const char* tip) {
+        const float w = ImGui::GetContentRegionAvail().x * 0.46f;
+        ZxLabel(label); ZxRightAlign(w); ImGui::SetNextItemWidth(w);
+        ImGui::PushID(label); const bool r = ImGui::InputText("##v", buf, size); ImGui::PopID(); ZxTip(tip); return r;
+    }
+    bool ZxButton(const char* label, int style) {
+        if (style == 1) { ImGui::PushStyleColor(ImGuiCol_Button, ImGui::ColorConvertU32ToFloat4(ZxColAccent)); ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ZxColCheck)); }
+        if (style == 2) { ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.55f, 0.15f, 0.15f, 0.55f)); ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.99f, 0.65f, 0.65f, 1.0f)); }
+        const bool r = ImGui::Button(label, ImVec2(-FLT_MIN, 0.0f));
+        if (style) ImGui::PopStyleColor(2);
+        return r;
+    }
+    bool ZxBeginCard(const char* id, const char* title) {
+        const bool open = ImGui::BeginChild(id, ImVec2(0.0f, 0.0f), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding);
+        if (title && title[0]) { ImGui::TextUnformatted(title); ImGui::Spacing(); }
+        return open;
+    }
+    void ZxEndCard() { ImGui::EndChild(); }
+    void ZxStatus(const char* label, int state, const char* text) {
+        static const ImU32 cols[3] = { IM_COL32(239, 68, 68, 255), IM_COL32(245, 158, 11, 255), IM_COL32(34, 197, 94, 255) };
+        const ImU32 c = cols[state < 0 ? 0 : (state > 2 ? 2 : state)];
+        ZxLabel(label); ZxRightAlign(ImGui::CalcTextSize(text).x + 18.0f);
+        const ImVec2 p = ImGui::GetCursorScreenPos(); const float h = ImGui::GetFrameHeight();
+        ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(p.x + 5.0f, p.y + h * 0.5f), 4.0f, c);
+        ImGui::SetCursorScreenPos(ImVec2(p.x + 16.0f, p.y)); ImGui::AlignTextToFramePadding();
+        ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(c)); ImGui::TextUnformatted(text); ImGui::PopStyleColor();
+    }
+    bool ZxLangButton(const char* t, bool on) {
+        ImGui::PushStyleColor(ImGuiCol_Button, on ? ImGui::ColorConvertU32ToFloat4(ZxColAccent) : ImGui::GetStyleColorVec4(ImGuiCol_FrameBg));
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, on ? ImGui::ColorConvertU32ToFloat4(ZxColAccent) : ImGui::GetStyleColorVec4(ImGuiCol_FrameBgHovered));
+        const bool r = ImGui::Button(t, ImVec2(36.0f, 0.0f));
+        ImGui::PopStyleColor(2); return r;
+    }
+    bool ZxTabButton(const char* label, bool active, float width) {
+        const ImVec2 sz(width > 0.0f ? width : ImGui::CalcTextSize(label).x + 26.0f, ImGui::GetFrameHeight() + 8.0f);
+        const ImVec2 p = ImGui::GetCursorScreenPos();
+        const bool r = ImGui::InvisibleButton(label, sz);
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        if (active) dl->AddRectFilled(ImVec2(p.x + 8.0f, p.y + sz.y - 3.0f), ImVec2(p.x + sz.x - 8.0f, p.y + sz.y), ZxColAccent, 2.0f);
+        const ImVec2 ts = ImGui::CalcTextSize(label);
+        dl->AddText(ImVec2(p.x + (sz.x - ts.x) * 0.5f, p.y + (sz.y - ts.y) * 0.5f), active ? ZxColTabOn : ZxColText3, label);
+        return r;
+    }
+
+}
+
 #endif // #ifndef IMGUI_DISABLE
