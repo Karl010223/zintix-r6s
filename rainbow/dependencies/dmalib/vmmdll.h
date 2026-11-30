@@ -74,12 +74,13 @@ BOOL VMMDLL_PidGetFromName(
 );
 
 // Get module base address
-BOOL VMMDLL_ProcessGetModuleBase(
+BOOL VMMDLL_ProcessGetModuleBaseU(
     _In_ VMM_HANDLE hVMM,
     _In_ DWORD dwPID,
     _In_ LPCSTR uszModuleName,
     _Out_ PULONG64 pvaModuleBase
 );
+#define VMMDLL_ProcessGetModuleBase VMMDLL_ProcessGetModuleBaseU
 
 // Read virtual memory
 BOOL VMMDLL_MemReadEx(
